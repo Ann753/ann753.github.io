@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Le marché magique - Saison des fruits et légumes</title>
+    <style>
+        * {
+            user-select: none; /* предотвращает выделение текста при перетаскивании */
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f9f0c1 0%, #fdd998 100%);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* основной контейнер игры */
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 80px 80px 70px 70px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2), inset 0 1px 4px rgba(255,255,200,0.9);
+            overflow: hidden;
+            padding: 25px 30px 35px;
+            transition: all 0.2s;
+        }
+
+        /* заголовок и шапка */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .game-title {
+            font-size: 3.4rem;
+            margin: 0;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ff8c5a, #e63e2e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 5px 5px 0 #ffe0a3;
+            font-weight: 900;
+        }
+        .subtitle {
+            font-size: 1.5rem;
+            color: #5f3b1c;
+            background: #feebc0;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .instruction {
+            background: #f8e0b0;
+            border-radius: 48px;
+            padding: 12px 20px;
+            margin: 15px 0 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #442c14;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: inset 0 1px 4px #fff3cf, 0 6px 12px rgba(0,0,0,0.05);
+        }
+        .instruction span {
+            background: #ffb347;
+            padding: 6px 14px;
+            border-radius: 40px;
+            color: white;
+        }
+
+        /* панель счета и кнопки */
+        .score-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: #ffe9ce;
+            padding: 12px 20px;
+            border-radius: 60px;
+        }
+        .score-box {
+            background: #2d6a4f;
+            padding: 6px 20px;
+            border-radius: 50px;
+            color: #f9f7e1;
+            font-weight: bold;
+            font-size: 1.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: inset 0 -2px 0 #1b4d3b, 0 5px 10px rgba(0,0,0,0.1);
+        }
+        .star-rating {
+            background: #ffd966;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #a1580b;
+        }
+        .reset-btn {
+            background: #ff9f4a;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 6px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #38200c;
+            box-shadow: 0 4px 0 #b95f1a;
+            font-family: inherit;
+        }
+        .reset-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b95f1a;
+        }
+
+        /* основная зона: категории + карточки заданий */
+        .game-board {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        /* контейнеры категорий (корзины) */
+        .categories-area {
+            flex: 2;
+            min-width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .category {
+            background: #fff2df;
+            border-radius: 60px;
+            padding: 20px 20px 20px;
+            box-shadow: 0 12px 18px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+            border: 3px solid #ffd49f;
+        }
+        .category-header {
+            font-size: 2rem;
+            font-weight: bold;
+            background: white;
+            display: inline-block;
+            padding: 8px 32px;
+            border-radius: 100px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            color: #3b2a1f;
+        }
+        .category-header.fruits { border-left: 12px solid #f97316; background: #fff0dd; }
+        .category-header.legumes { border-left: 12px solid #4caf50; background: #eaf7e6; }
+        
+        .dropzone {
+            min-height: 160px;
+            background: rgba(251, 240, 206, 0.6);
+            border-radius: 48px;
+            padding: 12px;
+            transition: background 0.1s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .dropzone.drag-over {
+            background: #ffe2a4;
+            box-shadow: inset 0 0 0 3px #ffb347;
+        }
+
+        /* карточки внутри категории (вертикальный стек) */
+        .slot-card {
+            background: #ffffffdd;
+            backdrop-filter: blur(2px);
+            background: #fffcf0;
+            border-radius: 40px;
+            padding: 12px 16px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border: 2px solid #f7cd7c;
+            transition: all 0.15s;
+            word-break: break-word;
+        }
+        /* цвета для правильных и ошибок при проверке */
+        .slot-card.correct-highlight {
+            background: #b7e4c7;
+            border-color: #2e7d32;
+            color: #1c441e;
+        }
+        .slot-card.wrong-highlight {
+            background: #ffcdd2;
+            border-color: #c62828;
+            color: #8b2c2c;
+            text-decoration: line-through;
+        }
+
+        /* область неразобранных карточек (заданий) */
+        .items-area {
+            flex: 1.2;
+            min-width: 260px;
+            background: #fff5e8;
+            border-radius: 70px;
+            padding: 20px;
+            box-shadow: 0 12px 18px rgba(0,0,0,0.1);
+        }
+        .items-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 18px;
+            background: #fbcb7b;
+            display: inline-block;
+            width: 100%;
+            border-radius: 50px;
+            padding: 8px 0;
+        }
+        .pending-items {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            align-items: stretch;
+        }
+        .drag-card {
+            background: #fdebb3;
+            border-radius: 50px;
+            padding: 14px 18px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            cursor: grab;
+            transition: 0.1s linear;
+            border: 3px solid #ffba6e;
+            box-shadow: 0 6px 0 #cb7b2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .drag-card:active {
+            cursor: grabbing;
+        }
+        .drag-card.dragging {
+            opacity: 0.4;
+            cursor: grabbing;
+        }
+
+        /* анимация конфетти и всплывающее сообщение */
+        .feedback-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e2b;
+            color: #ffec9f;
+            padding: 15px 32px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            z-index: 1000;
+            box-shadow: 0 8px 20px black;
+            transition: 0.2s;
+            font-family: monospace;
+            pointer-events: none;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: gold;
+            opacity: 0.8;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+        @media (max-width: 780px) {
+            .game-container { padding: 18px; }
+            .game-title { font-size: 2.2rem; }
+            .drag-card, .slot-card { font-size: 1.2rem; }
+        }
+        .celebrate-emoji {
+            font-size: 2rem;
+            display: inline-block;
+            animation: bounce 0.5s ease;
+        }
+        @keyframes bounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.3);}
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <div class="game-title">🍎 Le panier croquant 🥕</div>
+        <div class="subtitle">Bon appétit — trie avec gourmandise !</div>
+    </div>
+
+    <div class="instruction">
+        🌟 <span>Comment jouer ?</span> 🌟
+        Glisse chaque fruit ou légume vers le bon panier : <strong>FRUITS</strong> 🍒 ou <strong>LÉGUMES</strong> 🥦.
+        Une fois toutes les cartes placées, clique sur "Vérifier" ! ✨
+    </div>
+
+    <div class="score-panel">
+        <div class="score-box">
+            🎯 Score: <span id="scoreValue">0</span> / <span id="totalItemsCount"></span>
+        </div>
+        <div class="star-rating" id="starDisplay">🌟🌟🌟</div>
+        <button class="reset-btn" id="resetGameBtn">🔄 Mélanger & Rejouer</button>
+    </div>
+
+    <div class="game-board">
+        <!-- Зона категорий (два контейнера: Fruits & Légumes) -->
+        <div class="categories-area" id="categoriesArea">
+            <!-- динамическое наполнение через JS -->
+        </div>
+
+        <!-- Зона ожидающих карточек (заданий) -->
+        <div class="items-area">
+            <div class="items-title">🍽️ À trier !</div>
+            <div id="pendingContainer" class="pending-items"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------ ИГРОВЫЕ ДАННЫЕ ------------------
+    const gameData = {
+        categories: ["Fruits", "Légumes"],
+        items: [
+            { text: "🍎 Pomme", category: "Fruits" },
+            { text: "🍌 Banane", category: "Fruits" },
+            { text: "🍓 Fraise", category: "Fruits" },
+            { text: "🍊 Orange", category: "Fruits" },
+            { text: "🍇 Raisin", category: "Fruits" },
+            { text: "🥕 Carotte", category: "Légumes" },
+            { text: "🥦 Brocoli", category: "Légumes" },
+            { text: "🍅 Tomate", category: "Légumes" },  // botanique fruit mais ici légume culinaire
+            { text: "🥒 Concombre", category: "Légumes" },
+            { text: "🍆 Aubergine", category: "Légumes" }
+        ]
+    };
+
+    // Состояние игры
+    let pendingItems = [];       // массив объектов { id, text, category }
+    let sortedItems = {          // ключи названия категорий -> массив объектов
+        "Fruits": [],
+        "Légumes": []
+    };
+    let nextId = 100;
+    let checkRevealed = false;      // была ли нажата проверка? (подсветка)
+    let currentScore = 0;
+    let totalCards = 0;
+
+    // DOM элементы
+    const categoriesArea = document.getElementById("categoriesArea");
+    const pendingContainer = document.getElementById("pendingContainer");
+    const scoreSpan = document.getElementById("scoreValue");
+    const totalSpan = document.getElementById("totalItemsCount");
+    const resetBtn = document.getElementById("resetGameBtn");
+    const starDisplay = document.getElementById("starDisplay");
+
+    // Вспомогательные функции
+    function initGame() {
+        // Создаём копию элементов с уникальными id
+        const rawItems = [...gameData.items];
+        pendingItems = rawItems.map((item, idx) => ({
+            id: nextId + idx,
+            text: item.text,
+            category: item.category
+        }));
+        nextId += rawItems.length;
+        sortedItems = {
+            "Fruits": [],
+            "Légumes": []
+        };
+        checkRevealed = false;
+        currentScore = 0;
+        updateScoreDisplay();
+        render();
+    }
+
+    // Подсчёт правильных ответов (исходя из распределения)
+    function computeScore() {
+        let correct = 0;
+        // проход по каждой категории
+        for (let cat of gameData.categories) {
+            const itemsInCat = sortedItems[cat];
+            for (let item of itemsInCat) {
+                if (item.category === cat) correct++;
+            }
+        }
+        return correct;
+    }
+
+    function updateScoreDisplay() {
+        currentScore = computeScore();
+        scoreSpan.innerText = currentScore;
+        totalSpan.innerText = totalCards;
+        // обновить звёзды (процент)
+        let percent = totalCards === 0 ? 0 : (currentScore / totalCards);
+        if (percent === 1) starDisplay.innerHTML = "🌟🌟🌟🌟🌟 Parfait !";
+        else if (percent >= 0.8) starDisplay.innerHTML = "🌟🌟🌟🌟 Très bien !";
+        else if (percent >= 0.6) starDisplay.innerHTML = "🌟🌟🌟 Bien !";
+        else if (percent >= 0.4) starDisplay.innerHTML = "🌟🌟 Courage !";
+        else starDisplay.innerHTML = "🌟 Continue !";
+    }
+
+    // Анимация конфетти (простая)
+    function showConfetti() {
+        for (let i = 0; i < 70; i++) {
+            const conf = document.createElement('div');
+            conf.classList.add('confetti');
+            const size = Math.random() * 10 + 5;
+            conf.style.width = size + 'px';
+            conf.style.height = size + 'px';
+            conf.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 60%)`;
+            conf.style.position = 'fixed';
+            conf.style.left = Math.random() * window.innerWidth + 'px';
+            conf.style.top = '-20px';
+            conf.style.borderRadius = '50%';
+            document.body.appendChild(conf);
+            const duration = Math.random() * 1.5 + 0.8;
+            const fall = conf.animate([
+                { transform: `translateY(0px) rotate(0deg)`, opacity: 1 },
+                { transform: `translateY(${window.innerHeight + 50}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+            ], { duration: duration * 1000, easing: 'cubic-bezier(0.2,0.9,0.4,1)' });
+            fall.onfinish = () => conf.remove();
+        }
+    }
+
+    function showMessage(emoji, text) {
+        const toast = document.createElement('div');
+        toast.className = 'feedback-toast';
+        toast.innerHTML = `${emoji} ${text} ${emoji}`;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 500);
+        }, 1800);
+    }
+
+    // Общая отрисовка интерфейса: категории (зоны сброса) и карточки на сортировку
+    function render() {
+        totalCards = pendingItems.length + Object.values(sortedItems).flat().length;
+        updateScoreDisplay();
+
+        // Отрисовка категорий с вертикальными стеками
+        categoriesArea.innerHTML = '';
+        for (let cat of gameData.categories) {
+            const catDiv = document.createElement('div');
+            catDiv.className = 'category';
+            const catHeader = document.createElement('div');
+            catHeader.className = `category-header ${cat === 'Fruits' ? 'fruits' : 'legumes'}`;
+            catHeader.innerHTML = cat === 'Fruits' ? '🍒 FRUITS' : '🥬 LÉGUMES';
+            const dropzoneDiv = document.createElement('div');
+            dropzoneDiv.className = 'dropzone';
+            dropzoneDiv.setAttribute('data-category', cat);
+            // добавляем слушатели drag&drop на зону
+            dropzoneDiv.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzoneDiv.classList.add('drag-over');
+            });
+            dropzoneDiv.addEventListener('dragleave', () => {
+                dropzoneDiv.classList.remove('drag-over');
+            });
+            dropzoneDiv.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzoneDiv.classList.remove('drag-over');
+                const draggedId = e.dataTransfer.getData('text/plain');
+                if (draggedId) {
+                    const idNum = parseInt(draggedId, 10);
+                    handleDrop(idNum, cat);
+                }
+            });
+
+            // заполняем стек карточек, которые уже отсортированы в эту категорию
+            const itemsInThisCat = sortedItems[cat] || [];
+            for (let item of itemsInThisCat) {
+                const cardSlot = document.createElement('div');
+                cardSlot.className = 'slot-card';
+                if (checkRevealed) {
+                    if (item.category === cat) {
+                        cardSlot.classList.add('correct-highlight');
+                    } else {
+                        cardSlot.classList.add('wrong-highlight');
+                    }
+                }
+                cardSlot.innerHTML = `<span>${item.text}</span>`;
+                // Добавляем возможность перетащить обратно? но для простоты можно только удалять? но по правилам пусть перетаскивают из категории обратно!
+                cardSlot.draggable = true;
+                cardSlot.setAttribute('data-item-id', item.id);
+                cardSlot.setAttribute('data-from-cat', cat);
+                cardSlot.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item.id.toString());
+                    e.dataTransfer.effectAllowed = 'move';
+                    cardSlot.style.opacity = '0.5';
+                });
+                cardSlot.addEventListener('dragend', (e) => {
+                    cardSlot.style.opacity = '';
+                });
+                dropzoneDiv.appendChild(cardSlot);
+            }
+            catDiv.appendChild(catHeader);
+            catDiv.appendChild(dropzoneDiv);
+            categoriesArea.appendChild(catDiv);
+        }
+
+        // Отрисовка области ожидания (неразобранные карточки)
+        pendingContainer.innerHTML = '';
+        if (pendingItems.length === 0) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.className = 'drag-card';
+            emptyMsg.style.background = "#e4d5b6";
+            emptyMsg.style.cursor = 'default';
+            emptyMsg.innerHTML = "🎉 Tout est trié ! Clique sur Vérifier 🎉";
+            pendingContainer.appendChild(emptyMsg);
+        } else {
+            for (let item of pendingItems) {
+                const dragCard = document.createElement('div');
+                dragCard.className = 'drag-card';
+                dragCard.setAttribute('data-id', item.id);
+                dragCard.innerHTML = `<span>${item.text}</span>`;
+                dragCard.draggable = true;
+                dragCard.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item.id.toString());
+                    e.dataTransfer.effectAllowed = 'move';
+                    dragCard.classList.add('dragging');
+                });
+                dragCard.addEventListener('dragend', (e) => {
+                    dragCard.classList.remove('dragging');
+                });
+                pendingContainer.appendChild(dragCard);
+            }
+        }
+
+        // Добавляем кнопку проверки, если ещё не добавлена (размещаем внизу categoriesArea? добавим в панель?)
+        const existingCheckBtn = document.getElementById("dynamicCheckBtn");
+        if (!existingCheckBtn) {
+            const btnWrapper = document.createElement('div');
+            btnWrapper.style.display = 'flex';
+            btnWrapper.style.justifyContent = 'center';
+            btnWrapper.style.marginTop = '20px';
+            const checkButton = document.createElement('button');
+            checkButton.id = "dynamicCheckBtn";
+            checkButton.innerText = "✅ Vérifier mes réponses ✅";
+            checkButton.style.fontSize = "1.4rem";
+            checkButton.style.padding = "14px 28px";
+            checkButton.style.borderRadius = "60px";
+            checkButton.style.border = "none";
+            checkButton.style.background = "#5fa8f3";
+            checkButton.style.color = "white";
+            checkButton.style.fontWeight = "bold";
+            checkButton.style.cursor = "pointer";
+            checkButton.style.boxShadow = "0 5px 0 #2c5282";
+            checkButton.style.fontFamily = "inherit";
+            checkButton.onclick = () => validateAndCelebrate();
+            btnWrapper.appendChild(checkButton);
+            categoriesArea.parentNode.insertBefore(btnWrapper, categoriesArea.nextSibling);
+        } else {
+            // обновляем текст кнопки если нужно
+        }
+    }
+
+    // Обработка drop (перемещение карточки в категорию)
+    function handleDrop(itemId, targetCategory) {
+        // ищем объект в pendingItems или в sortedItems (перемещение из уже разложенных)
+        let foundIndex = pendingItems.findIndex(i => i.id === itemId);
+        let sourceCategory = null;
+        let sourceItem = null;
+        if (foundIndex !== -1) {
+            sourceItem = pendingItems[foundIndex];
+            sourceCategory = null; // из неразобранных
+        } else {
+            // ищем в категориях
+            for (let cat of gameData.categories) {
+                const idx = sortedItems[cat].findIndex(i => i.id === itemId);
+                if (idx !== -1) {
+                    sourceItem = sortedItems[cat][idx];
+                    sourceCategory = cat;
+                    sortedItems[cat].splice(idx, 1);
+                    break;
+                }
+            }
+        }
+        if (!sourceItem) return;
+
+        // проверяем, если уже есть в целевой категории такой же id? но не должно быть.
+        // перемещаем: удаляем из исходного места
+        if (foundIndex !== -1) {
+            pendingItems.splice(foundIndex, 1);
+        }
+
+        // добавляем в целевую категорию
+        sortedItems[targetCategory].push(sourceItem);
+
+        // После перемещения сбрасываем подсветку проверки (если была включена)
+        if (checkRevealed) {
+            checkRevealed = false;
+            // Убираем классы подсветки со всех карточек при следующем рендере
+        }
+        // приятный звукоподобный эффект: анимация, сообщение
+        showMessage("🍬", "Bien placé !");
+        render(); // перерисовка
+        // дополнительно анимация конфетти иногда
+        if (pendingItems.length === 0 && Object.values(sortedItems).flat().length === totalCards) {
+            showMessage("🏆", "Tu as tout trié ! Appuie sur Vérifier !");
+        }
+    }
+
+    // Проверка + похвала + подсветка ошибок
+    function validateAndCelebrate() {
+        if (pendingItems.length > 0) {
+            showMessage("⚠️", "Place d'abord toutes les cartes !");
+            return;
+        }
+        checkRevealed = true;
+        // Подсчет правильности
+        let correctCount = 0;
+        for (let cat of gameData.categories) {
+            for (let item of sortedItems[cat]) {
+                if (item.category === cat) correctCount++;
+            }
+        }
+        currentScore = correctCount;
+        updateScoreDisplay();
+        render();  // Перерисовка с классами correct/wrong
+
+        // Определяем похвалу в зависимости от результата
+        let percent = (correctCount / totalCards) * 100;
+        let praise = "";
+        let emoji = "";
+        if (percent === 100) {
+            praise = "PARFAIT ! Tu es un champion du marché ! 🎉🎉";
+            emoji = "🏅🍎✨";
+            showConfetti();
+            showMessage("🏆", "BRAVO ! Excellent !");
+        } else if (percent >= 80) {
+            praise = "Très bien ! Encore un petit effort et ce sera parfait ! 🌟";
+            emoji = "👍🍒";
+            showConfetti();
+            showMessage("🎉", "Excellent !");
+        } else if (percent >= 60) {
+            praise = "Bien joué ! Regarde les rouges et réessaie, tu vas y arriver ! 💪";
+            emoji = "🌱🥕";
+            showMessage("📚", "Bien ! Continue !");
+        } else if (percent >= 40) {
+            praise = "Bon début ! Tu peux apprendre les fruits et légumes, je crois en toi ! 🧡";
+            emoji = "🌻";
+        } else {
+            praise = "Ce n'est pas grave ! Chaque erreur t'aide à apprendre. Réessaie avec le bouton mélanger ! 🌈";
+            emoji = "🌈🧸";
+        }
+        // показываем похвалу в тосте
+        const toastBig = document.createElement('div');
+        toastBig.className = 'feedback-toast';
+        toastBig.style.background = '#ffb347';
+        toastBig.style.color = '#2c2b1f';
+        toastBig.style.fontSize = '1.3rem';
+        toastBig.innerHTML = `${emoji} ${praise} ${emoji}`;
+        document.body.appendChild(toastBig);
+        setTimeout(() => {
+            toastBig.style.opacity = '0';
+            setTimeout(() => toastBig.remove(), 500);
+        }, 3000);
+    }
+
+    // Перезапуск с перемешиванием
+    function resetAndShuffle() {
+        // сбор всех карточек (из pending и sorted)
+        let allCards = [...pendingItems];
+        for (let cat of gameData.categories) {
+            allCards.push(...sortedItems[cat]);
+        }
+        // перемешивание (Fisher-Yates)
+        for (let i = allCards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allCards[i], allCards[j]] = [allCards[j], allCards[i]];
+        }
+        pendingItems = allCards;
+        sortedItems = { "Fruits": [], "Légumes": [] };
+        checkRevealed = false;
+        render();
+        showMessage("🔄", "Nouveau mélange ! Amuse-toi bien !");
+    }
+
+    // Инициализация игры
+    function startGame() {
+        const rawCopy = gameData.items.map((item, idx) => ({
+            id: nextId + idx,
+            text: item.text,
+            category: item.category
+        }));
+        nextId += rawCopy.length;
+        // перемешать начальные карточки
+        for (let i = rawCopy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [rawCopy[i], rawCopy[j]] = [rawCopy[j], rawCopy[i]];
+        }
+        pendingItems = rawCopy;
+        sortedItems = { "Fruits": [], "Légumes": [] };
+        checkRevealed = false;
+        totalCards = pendingItems.length;
+        updateScoreDisplay();
+        render();
+    }
+
+    resetBtn.addEventListener('click', () => {
+        resetAndShuffle();
+    });
+
+    startGame();
+</script>
+</body>
+</html>
